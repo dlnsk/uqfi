@@ -89,6 +89,7 @@ Currently, the package supports next question types:
 1. multichoice
 1. numerical
 1. ordering
+1. order
 1. shortanswer
 
 
