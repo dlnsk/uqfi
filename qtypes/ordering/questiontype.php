@@ -365,7 +365,7 @@ class qtype_ordering extends question_type {
      */
     public function import_from_gift($lines, $question, $format, $extra=null) {
         global $CFG;
-        require_once($CFG->dirroot.'/question/type/ordering/question.php');
+        require_once('question.php');
 
         // Convert $lines to a single a string - for preg_match().
         $lines = implode(PHP_EOL, $lines);

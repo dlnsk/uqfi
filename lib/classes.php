@@ -12,9 +12,20 @@ abstract class question_bank {
     /** @var array question type name => question_type subclass. */
     private static $questiontypes = array();
 
-    public static function get_all_qtypes ()
-    {
-        return [];
+    /**
+     * @return array all the installed question types.
+     */
+    public static function get_all_qtypes() {
+        $qtypes = [];
+        foreach (core_component::get_plugin_list('qtype') as $plugin => $notused) {
+            try {
+                $qtypes[$plugin] = self::get_qtype($plugin);
+            } catch (Exception $e) {
+                // Catching coding_exceptions here means that incompatible
+                // question types do not cause the rest of Moodle to break.
+            }
+        }
+        return $qtypes;
     }
 
     public static function is_qtype_installed ($type)
@@ -79,6 +90,24 @@ class core_component {
      */
     public static function get_plugin_directory($plugintype, $pluginname) {
         return __DIR__ . "/../qtypes/$pluginname";
+    }
+
+    /**
+     * Get list of plugins of given type.
+     *
+     * @param string $plugintype
+     * @return array as (string)pluginname => (string)fulldir
+     */
+    public static function get_plugin_list($plugintype) {
+        $paths = glob(__DIR__ . '/../qtypes/*', GLOB_ONLYDIR);
+        $types = array_reduce($paths ?: [], function ($carry, $path) {
+            $carry[basename($path)] = $path;
+            return $carry;
+        }, []);
+
+        return $plugintype === 'qtype'
+            ? $types
+            : [];
     }
 }
 
